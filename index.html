@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMNIA MALL - Marketplace & Dashboard Vendeur</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { display: flex; width: fit-content; animation: marquee 30s linear infinite; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .modal-enter { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-20 md:pb-0 overflow-x-hidden">
+
+    <div id="app">
+        <!-- HEADER -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-50 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="viewHome()">
+                    <h1 class="text-lg font-black tracking-tight uppercase italic">OMNIA <span class="text-yellow-500">MALL</span></h1>
+                </div>
+                
+                <div class="flex items-center gap-5">
+                    <button onclick="toggleAssistant(true)" class="flex items-center gap-3 group transition-all">
+                        <div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400 shadow-md flex-shrink-0">
+                            <img src="https://tholispane.co.za/wp-content/uploads/2024/11/Call-Center-Agent-Job-Opportunity-at-The-Unlimited-Group-Earn-R4000-1024x576.png.webp" alt="Support OMNIA" class="object-cover w-full h-full">
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase leading-none">OMNIA</p>
+                            <p class="text-[11px] font-black text-slate-700 uppercase">SUPPORT</p>
+                        </div>
+                    </button>
+                    <div class="relative cursor-pointer hover:scale-110 transition" onclick="toggleCart(true)">
+                        <i data-lucide="shopping-cart" class="text-slate-600"></i>
+                        <span id="cart-count" class="hidden absolute -top-2 -right-2 bg-yellow-400 text-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold border-2 border-white">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <div id="main-view">
+            <!-- BANDE PASSANTE -->
+            <div class="bg-black py-2.5 overflow-hidden border-b border-yellow-500/30">
+                <div class="flex whitespace-nowrap animate-marquee">
+                    <div class="flex gap-12 items-center px-6 text-white">
+                        <span class="flex items-center gap-2 text-yellow-500 font-black text-[10px] uppercase tracking-widest"><i data-lucide="shield-check" class="w-3 h-3"></i> Authenticité Contrôlée</span>
+                        <span class="flex items-center gap-2 text-white font-black text-[10px] uppercase tracking-widest"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS70a2g3o8oTiNUtpDvIYTfYOaE6KzR1MTOJx1f_5E5gw&s=10" class="h-4 w-4 rounded-full"> Paiement Wave Sécurisé</span>
+                        <span class="flex items-center gap-2 text-yellow-500 font-black text-[10px] uppercase tracking-widest"><i data-lucide="package-plus" class="w-3 h-3"></i> Livraison Express 48H</span>
+                        <span class="flex items-center gap-2 text-white font-black text-[10px] uppercase tracking-widest"><i data-lucide="user-check" class="w-3 h-3"></i> Vendeurs Certifiés</span>
+                    </div>
+                    <!-- Duplicate for loop -->
+                    <div class="flex gap-12 items-center px-6 text-white">
+                        <span class="flex items-center gap-2 text-yellow-500 font-black text-[10px] uppercase tracking-widest"><i data-lucide="shield-check" class="w-3 h-3"></i> Authenticité Contrôlée</span>
+                        <span class="flex items-center gap-2 text-white font-black text-[10px] uppercase tracking-widest"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS70a2g3o8oTiNUtpDvIYTfYOaE6KzR1MTOJx1f_5E5gw&s=10" class="h-4 w-4 rounded-full"> Paiement Wave Sécurisé</span>
+                        <span class="flex items-center gap-2 text-yellow-500 font-black text-[10px] uppercase tracking-widest"><i data-lucide="package-plus" class="w-3 h-3"></i> Livraison Express 48H</span>
+                        <span class="flex items-center gap-2 text-white font-black text-[10px] uppercase tracking-widest"><i data-lucide="user-check" class="w-3 h-3"></i> Vendeurs Certifiés</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COVER -->
+            <div class="relative h-48 md:h-64 overflow-hidden bg-slate-200">
+                <img id="category-banner" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000" class="w-full h-full object-cover brightness-[0.6] transition-opacity duration-500">
+                <div class="absolute inset-0 flex flex-col justify-center items-center text-white px-6 text-center">
+                    <h2 id="active-category-title" class="text-3xl md:text-5xl font-black uppercase italic tracking-tight">Tout</h2>
+                </div>
+            </div>
+
+            <!-- CATEGORIES SCROLLER -->
+            <div class="bg-white border-b border-slate-100 py-3 sticky top-[68px] z-40">
+                <div id="categories-container" class="max-w-7xl mx-auto px-6 flex gap-3 overflow-x-auto no-scrollbar">
+                    <!-- Categories injected by JS -->
+                </div>
+            </div>
+
+            <!-- PRODUCTS GRID -->
+            <main class="max-w-7xl mx-auto px-6 py-10">
+                <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <!-- Products injected by JS -->
+                </div>
+            </main>
+
+            <!-- DEVENIR VENDEUR -->
+            <div class="max-w-7xl mx-auto px-6 py-10">
+                <div onclick="viewDashboard()" class="bg-slate-900 rounded-3xl p-10 text-white flex flex-col md:flex-row items-center justify-between gap-8 cursor-pointer border border-yellow-500/20 hover:bg-black transition-colors">
+                    <div class="text-center md:text-left">
+                        <div class="flex items-center gap-2 mb-3 justify-center md:justify-start text-yellow-400">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em]">Partenaire Certifié</span>
+                        </div>
+                        <h3 class="text-2xl font-black uppercase italic mb-2">Vendre mes produits sur Omnia</h3>
+                        <p class="text-slate-400 text-xs max-w-md">Devenez vendeur après vérification. Vos produits sont certifiés sous 24h.</p>
+                    </div>
+                    <div class="bg-yellow-400 text-black px-8 py-4 rounded-2xl font-black uppercase text-sm flex items-center gap-3 shadow-xl shadow-yellow-500/10">
+                        Ouvrir mon Dashboard <i data-lucide="chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW (HIDDEN BY DEFAULT) -->
+        <div id="dashboard-view" class="hidden max-w-5xl mx-auto px-6 py-12">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black uppercase italic">Dashboard <span class="text-yellow-500">Vendeur</span></h2>
+                <button onclick="viewHome()" class="bg-white p-2.5 rounded-full border border-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="seller-status-container">
+                <!-- Registration Form or Dashboard UI injected here -->
+            </div>
+        </div>
+
+        <!-- MODALS & OVERLAYS -->
+        <div id="cart-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+            <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 relative shadow-2xl border border-slate-100 modal-enter">
+                <button onclick="toggleCart(false)" class="absolute top-8 right-8 text-slate-400"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <h3 class="text-2xl font-black uppercase italic mb-8">Mon Panier</h3>
+                <div id="cart-items" class="space-y-4 mb-8 max-h-60 overflow-y-auto pr-2"></div>
+                <div class="border-t pt-6 space-y-4">
+                    <div class="flex justify-between items-center text-[10px] font-black uppercase text-slate-400">
+                        <span>Articles</span><span id="subtotal-display">0 FCFA</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10px] font-black uppercase text-slate-400">
+                        <span>Livraison</span>
+                        <select id="shipping-zone" onchange="updateCartUI()" class="bg-transparent text-black font-black outline-none border-none text-[11px] cursor-pointer">
+                            <option value="1000">Abidjan (+1.000)</option>
+                            <option value="1500">District (+1.500)</option>
+                            <option value="3000">Intérieur (+3.000)</option>
+                        </select>
+                    </div>
+                    <div class="bg-slate-900 text-white p-6 rounded-[2rem] flex justify-between items-center mt-4 border border-yellow-500/20">
+                        <div>
+                            <p class="text-[9px] font-black text-yellow-400 uppercase tracking-widest mb-1">Total</p>
+                            <p id="total-display" class="text-2xl font-black italic">0 FCFA</p>
+                        </div>
+                        <a id="wave-payment-btn" href="#" target="_blank" class="bg-yellow-400 text-black px-6 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS70a2g3o8oTiNUtpDvIYTfYOaE6KzR1MTOJx1f_5E5gw&s=10" class="h-4 w-4 rounded-full"> Payer via Wave
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="assistant-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div class="bg-white w-full max-w-sm rounded-[2.5rem] flex flex-col h-[70vh] shadow-2xl overflow-hidden relative border border-slate-200 modal-enter">
+                <div class="bg-slate-900 p-6 flex justify-between items-center text-white">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-yellow-400 shadow-md">
+                            <img src="https://tholispane.co.za/wp-content/uploads/2024/11/Call-Center-Agent-Job-Opportunity-at-The-Unlimited-Group-Earn-R4000-1024x576.png.webp" class="object-cover w-full h-full">
+                        </div>
+                        <div>
+                            <h4 class="font-black italic uppercase text-sm text-yellow-400">SUPPORT</h4>
+                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">EN LIGNE</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleAssistant(false)" class="text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div id="ai-chat-history" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50"></div>
+                <div id="ai-loading" class="hidden p-4 flex justify-start">
+                    <div class="bg-white text-slate-400 p-4 rounded-2xl rounded-bl-none text-[10px] font-bold border border-slate-100 flex items-center gap-1">
+                        <span class="w-1 h-1 bg-yellow-400 rounded-full animate-bounce"></span>
+                        <span class="w-1 h-1 bg-yellow-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                        <span class="w-1 h-1 bg-yellow-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                    </div>
+                </div>
+                <div class="p-4 bg-white border-t flex gap-2">
+                    <input id="ai-input" placeholder="Votre message pour le support..." class="flex-1 bg-slate-100 rounded-xl px-4 py-2.5 text-[11px] font-semibold outline-none" onkeypress="if(event.key==='Enter') sendAiMessage()">
+                    <button onclick="sendAiMessage()" class="bg-black p-2.5 rounded-xl text-yellow-400"><i data-lucide="send" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOBILE NAV -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 px-6 py-3 flex justify-between items-center z-50">
+            <button onclick="viewHome()" class="flex flex-col items-center gap-1 text-black"><i data-lucide="home" class="w-5 h-5"></i><span class="text-[8px] font-black uppercase">Boutique</span></button>
+            <button onclick="viewDashboard()" class="flex flex-col items-center gap-1 text-slate-300"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="text-[8px] font-black uppercase">Vendre</span></button>
+            <button onclick="toggleCart(true)" class="bg-black text-yellow-400 p-4 rounded-full -mt-12 shadow-xl border-4 border-white"><i data-lucide="shopping-bag" class="w-6 h-6"></i></button>
+            <button onclick="toggleAssistant(true)" class="flex flex-col items-center gap-1 text-slate-400">
+                <div class="w-6 h-6 rounded-full overflow-hidden border border-yellow-400"><img src="https://tholispane.co.za/wp-content/uploads/2024/11/Call-Center-Agent-Job-Opportunity-at-The-Unlimited-Group-Earn-R4000-1024x576.png.webp" class="w-full h-full object-cover"></div>
+                <span class="text-[8px] font-black uppercase">Support</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 text-slate-300"><i data-lucide="mail" class="w-5 h-5"></i><span class="text-[8px] font-black uppercase">Contact</span></button>
+        </nav>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnia-mall-v6';
+
+        // State Global
+        let user = null;
+        let products = [];
+        let cart = [];
+        let activeCategory = 'Tout';
+        let sellerStatus = 'none'; // none, pending, verified
+        let aiHistory = [{ role: 'bot', text: 'Bonjour ! Je suis l\'assistant OMNIA. Comment puis-je vous aider aujourd\'hui ?' }];
+
+        const categoryAssets = {
+            'Tout': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000',
+            'Promotions': 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1000',
+            'Électronique': 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1000',
+            'Téléphonie': 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000',
+            'Informatique': 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1000',
+            'Mode Homme': 'https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=1000',
+            'Mode Femme': 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000',
+            'Maison & Déco': 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1000',
+            'Beauté & Santé': 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1000',
+            'Alimentation': 'https://images.unsplash.com/photo-1506484381205-f7945653044d?w=1000',
+            'Électroménager': 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1000',
+            'Sport & Fitness': 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000',
+            'Jouets & Enfants': 'https://images.unsplash.com/photo-1537655780520-1e392ead81f2?w=1000',
+            'Auto & Moto': 'https://images.unsplash.com/photo-1486006920555-c77dcf18193c?w=1000',
+            'Bricolage': 'https://images.unsplash.com/photo-1581141849291-1125c7b692b5?w=1000',
+            'Jardin': 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1000',
+            'Livres & Papeterie': 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=1000',
+            'Bureau': 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1000',
+            'Bijoux & Montres': 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1000',
+            'Chaussures': 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1000',
+            'Sacs & Bagages': 'https://images.unsplash.com/photo-1547949003-9792a18a2601?w=1000',
+            'Accessoires': 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000',
+            'Musique & Audio': 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000',
+            'Gaming': 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1000',
+            'Animalerie': 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=1000',
+            'Art & Artisanat': 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1000',
+            'Immobilier': 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1000',
+            'Événementiel': 'https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=1000',
+            'Industrie': 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1000'
+        };
+
+        // Initialize App
+        window.onload = async () => {
+            lucide.createIcons();
+            initAuth();
+            renderCategories();
+            renderSellerDashboard();
+            updateAiUI();
+        };
+
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+            onAuthStateChanged(auth, (u) => {
+                user = u;
+                if (u) listenProducts();
+            });
+        };
+
+        const listenProducts = () => {
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'products'), (snap) => {
+                products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderProducts();
+            });
+        };
+
+        // Navigation
+        window.viewHome = () => {
+            document.getElementById('main-view').classList.remove('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            activeCategory = 'Tout';
+            updateBanner();
+            renderProducts();
+        };
+
+        window.viewDashboard = () => {
+            document.getElementById('main-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            renderSellerDashboard();
+        };
+
+        // Render Functions
+        const renderCategories = () => {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = Object.keys(categoryAssets).map(cat => `
+                <button onclick="setCategory('${cat}')" 
+                    class="px-4 py-2 rounded-full text-[11px] font-bold uppercase whitespace-nowrap transition-all 
+                    ${activeCategory === cat ? 'bg-black text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
+                    ${cat}
+                </button>
+            `).join('');
+        };
+
+        window.setCategory = (cat) => {
+            activeCategory = cat;
+            renderCategories();
+            updateBanner();
+            renderProducts();
+        };
+
+        const updateBanner = () => {
+            document.getElementById('category-banner').src = categoryAssets[activeCategory];
+            document.getElementById('active-category-title').innerText = activeCategory;
+        };
+
+        const renderProducts = () => {
+            const grid = document.getElementById('products-grid');
+            const filtered = products.filter(p => {
+                const isApproved = p.status === 'approved' || !p.status;
+                const matchCat = activeCategory === 'Tout' || (p.categories?.includes(activeCategory) || p.category === activeCategory);
+                return isApproved && matchCat;
+            });
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-white rounded-2xl overflow-hidden border border-slate-100 hover:shadow-lg transition group">
+                    <div class="aspect-square bg-slate-50 relative overflow-hidden">
+                        <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <button onclick="addToCart('${p.id}')" class="absolute bottom-3 right-3 bg-yellow-400 text-black p-2.5 rounded-xl shadow-md active:scale-90 transition">
+                            <i data-lucide="plus" class="w-[18px] stroke-[3px]"></i>
+                        </button>
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-center gap-1 mb-1 text-blue-500 opacity-70">
+                            <i data-lucide="shield-check" class="w-2.5 h-2.5"></i>
+                            <span class="text-[9px] font-bold uppercase tracking-tighter">Certifié OMNIA</span>
+                        </div>
+                        <h4 class="font-semibold text-xs text-slate-800 truncate mb-1">${p.name}</h4>
+                        <p class="font-black text-sm">${p.price.toLocaleString()} FCFA</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        };
+
+        // Panier
+        window.addToCart = (id) => {
+            const p = products.find(x => x.id === id);
+            if (p) {
+                cart.push(p);
+                updateCartUI();
+            }
+        };
+
+        window.toggleCart = (show) => {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden', !show);
+            if (show) updateCartUI();
+        };
+
+        window.updateCartUI = () => {
+            const itemsContainer = document.getElementById('cart-items');
+            const countLabel = document.getElementById('cart-count');
+            
+            countLabel.innerText = cart.length;
+            countLabel.classList.toggle('hidden', cart.length === 0);
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `<p class="text-center py-10 text-slate-400 font-bold uppercase italic text-xs">Votre panier est vide</p>`;
+            } else {
+                itemsContainer.innerHTML = cart.map((item, idx) => `
+                    <div class="flex gap-4 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <img src="${item.image}" class="w-14 h-14 rounded-xl object-cover">
+                        <div class="flex-1 font-bold text-[12px]">${item.name}</div>
+                        <div class="font-black text-xs">${item.price.toLocaleString()} FCFA</div>
+                        <button onclick="removeFromCart(${idx})" class="text-slate-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            }
+
+            const subtotal = cart.reduce((s, i) => s + i.price, 0);
+            const shipping = parseInt(document.getElementById('shipping-zone').value);
+            const total = cart.length > 0 ? subtotal + shipping : 0;
+
+            document.getElementById('subtotal-display').innerText = `${subtotal.toLocaleString()} FCFA`;
+            document.getElementById('total-display').innerText = `${total.toLocaleString()} FCFA`;
+            
+            document.getElementById('wave-payment-btn').href = `https://pay.wave.com/m/M_ci_Oq24Mmwu2PfI/c/ci/${total}`;
+        };
+
+        window.removeFromCart = (idx) => {
+            cart.splice(idx, 1);
+            updateCartUI();
+        };
+
+        // Dashboard Vendeur
+        const renderSellerDashboard = () => {
+            const container = document.getElementById('seller-status-container');
+            
+            if (sellerStatus === 'none') {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-3 mb-6"><i data-lucide="file-text" class="text-yellow-500"></i><h4 class="text-sm font-black uppercase tracking-wider">Formulaire d'Inscription</h4></div>
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="space-y-4">
+                                <label class="text-[10px] font-bold uppercase text-slate-400">Identité</label>
+                                <input id="s-name" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-semibold outline-none border border-transparent focus:border-yellow-400" placeholder="Nom Complet">
+                                <input id="s-email" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-semibold outline-none border border-transparent focus:border-yellow-400" placeholder="E-mail">
+                                <input id="s-phone" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-semibold outline-none border border-transparent focus:border-yellow-400" placeholder="Téléphone">
+                                <input id="s-id" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-semibold outline-none border border-transparent focus:border-yellow-400" placeholder="N° Pièce d'identité">
+                                <label class="text-[10px] font-bold uppercase text-slate-400 pt-4 block">Boutique</label>
+                                <input id="s-shop" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-semibold outline-none border border-transparent focus:border-yellow-400" placeholder="Nom de votre Boutique">
+                            </div>
+                            <div class="space-y-6">
+                                <div class="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center text-center bg-slate-50 hover:bg-slate-100 transition h-48">
+                                    <i data-lucide="upload-cloud" class="text-slate-400 mb-3 w-8 h-8"></i>
+                                    <p class="text-[11px] font-black uppercase">Téléversez votre pièce d'identité</p>
+                                </div>
+                                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
+                                    <div class="flex items-start gap-3"><input type="checkbox" id="s-terms" class="w-4 h-4 mt-0.5 accent-black"><label class="text-[11px] font-semibold text-slate-600 leading-tight">J'accepte les conditions de vente OMNIA.</label></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="registerAsSeller()" class="w-full bg-black text-white hover:text-yellow-400 py-5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all shadow-lg" id="reg-btn">Lancer la Vérification de sécurité</button>
+                    </div>`;
+            } else if (sellerStatus === 'verified') {
+                container.innerHTML = `
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="md:col-span-1 space-y-4">
+                            <div class="bg-slate-900 text-white p-6 rounded-3xl border border-yellow-500/30 shadow-lg relative overflow-hidden">
+                                <p class="text-[9px] font-black text-yellow-400 uppercase tracking-widest mb-1">Status</p>
+                                <p class="text-xl font-black uppercase italic flex items-center gap-2 mb-4">Vendeur Certifié <i data-lucide="check-circle-2" class="text-yellow-400"></i></p>
+                                <div class="mt-6 pt-6 border-t border-white/10 space-y-2 text-[10px] uppercase font-bold text-slate-400">
+                                    <div class="flex justify-between"><span>Com.</span><span class="text-white">5%</span></div>
+                                    <div class="flex justify-between"><span>Vers.</span><span class="text-white">Wave</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 bg-white p-8 rounded-3xl border border-slate-200">
+                            <h4 class="text-sm font-black uppercase mb-6 flex items-center gap-2"><i data-lucide="package-plus" class="text-yellow-500"></i> Ajouter un Produit</h4>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input id="p-new-name" class="bg-slate-50 p-4 rounded-xl text-xs font-bold outline-none" placeholder="Nom de l'article">
+                                    <input id="p-new-price" class="bg-slate-50 p-4 rounded-xl text-xs font-bold outline-none" placeholder="Prix FCFA" type="number">
+                                </div>
+                                <div class="p-4 bg-slate-50 rounded-xl flex flex-wrap gap-2" id="p-cat-selection">
+                                    ${Object.keys(categoryAssets).slice(1,7).map(c => `<button onclick="this.classList.toggle('bg-black'); this.classList.toggle('text-yellow-400')" class="p-cat-btn px-3 py-1.5 rounded-lg text-[9px] font-bold bg-white border border-slate-100">${c}</button>`).join('')}
+                                </div>
+                                <textarea id="p-new-desc" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-bold outline-none" placeholder="Détails de l'article..." rows="3"></textarea>
+                                <input id="p-new-img" class="w-full bg-slate-50 p-4 rounded-xl text-xs font-bold outline-none" placeholder="Lien image">
+                                <button onclick="submitProduct()" class="w-full bg-black text-yellow-400 py-4 rounded-xl font-black uppercase text-[10px] tracking-widest">Soumettre l'article</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            lucide.createIcons();
+        };
+
+        window.registerAsSeller = async () => {
+            const btn = document.getElementById('reg-btn');
+            btn.innerText = "Vérification en cours...";
+            btn.disabled = true;
+            await new Promise(r => setTimeout(r, 2500));
+            sellerStatus = 'verified';
+            renderSellerDashboard();
+        };
+
+        window.submitProduct = async () => {
+            const name = document.getElementById('p-new-name').value;
+            const price = document.getElementById('p-new-price').value;
+            const img = document.getElementById('p-new-img').value;
+            const desc = document.getElementById('p-new-desc').value;
+            const selectedCats = Array.from(document.querySelectorAll('.p-cat-btn.bg-black')).map(b => b.innerText);
+
+            if(!name || !price || !img || selectedCats.length === 0) return alert("Remplissez tous les champs.");
+
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'products'), {
+                name,
+                price: Number(price),
+                image: img,
+                description: desc,
+                categories: selectedCats,
+                sellerId: user.uid,
+                status: 'pending',
+                timestamp: Date.now()
+            });
+            alert("Produit envoyé pour vérification. Mise en ligne sous 24h.");
+            viewHome();
+        };
+
+        // Support AI
+        window.toggleAssistant = (show) => {
+            document.getElementById('assistant-modal').classList.toggle('hidden', !show);
+        };
+
+        const updateAiUI = () => {
+            const hist = document.getElementById('ai-chat-history');
+            hist.innerHTML = aiHistory.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] p-4 rounded-2xl text-[11px] font-semibold leading-relaxed 
+                        ${m.role === 'user' ? 'bg-black text-white rounded-br-none' : 'bg-white text-slate-800 border border-slate-100 rounded-bl-none'}">
+                        ${m.text}
+                    </div>
+                </div>
+            `).join('');
+            hist.scrollTop = hist.scrollHeight;
+        };
+
+        window.sendAiMessage = async () => {
+            const input = document.getElementById('ai-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            input.value = '';
+            aiHistory.push({ role: 'user', text: msg });
+            updateAiUI();
+
+            const loader = document.getElementById('ai-loading');
+            loader.classList.remove('hidden');
+
+            const systemPrompt = `Tu es OMNIA, le support client officiel de la marketplace OMNIA MALL en Côte d'Ivoire.
+                Tes directives :
+                1. Aide les clients à trouver des articles et explique le fonctionnement de la livraison (Abidjan: 1000F, District: 1500F, Intérieur: 3000F).
+                2. Le seul moyen de paiement accepté est Wave.
+                3. Sois chaleureux, poli et utilise un ton rassurant.
+                4. Si on te demande qui tu es, dis que tu es le Support OMNIA.`;
+
+            const reply = await callGeminiAPI(msg, systemPrompt);
+            loader.classList.add('hidden');
+            aiHistory.push({ role: 'bot', text: reply || "Service indisponible, réessayez plus tard." });
+            updateAiUI();
+        };
+
+        const callGeminiAPI = async (prompt, systemInstruction) => {
+            const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const res = await fetch(GEMINI_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    }
+                } catch (e) {}
+                await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+            }
+            return null;
+        };
+
+    </script>
+</body>
+</html>
